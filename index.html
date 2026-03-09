@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publisher - Article</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #faf9f7;
+    color: #1a1a1a;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* ── Left Sidebar ── */
+  .sidebar {
+    width: 72px;
+    min-width: 72px;
+    background: #fff;
+    border-right: 1px solid #e8e5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    height: 100vh;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    width: 40px;
+    height: 40px;
+    background: #1a1a1a;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .sidebar-logo::after {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: transparent;
+    border: 2px solid #5bc9a0;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .sidebar-logo svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .nav-items {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    width: 64px;
+    text-decoration: none;
+    color: #6b6b6b;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: #f5f3f0;
+  }
+
+  .nav-item.active {
+    color: #1a1a1a;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    background: #3ec9d1;
+    border-radius: 2px;
+  }
+
+  .nav-item svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .nav-item span {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    padding-bottom: 8px;
+  }
+
+  /* ── Main Area ── */
+  .main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 32px;
+    background: #fff;
+    border-bottom: 1px solid #e8e5e1;
+    min-height: 56px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #a09a92;
+  }
+
+  .breadcrumb a {
+    color: #a09a92;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: #1a1a1a;
+  }
+
+  .breadcrumb .sep {
+    color: #ccc;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-title {
+    font-size: 22px;
+    font-weight: 600;
+    padding: 0 32px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e8e5e1;
+  }
+
+  .btn-go-article {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-go-article:hover {
+    background: #333;
+  }
+
+  .btn-go-article svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  /* ── Content Layout ── */
+  .content-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Article Panel ── */
+  .article-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px 48px;
+  }
+
+  .article-panel::-webkit-scrollbar {
+    width: 6px;
+  }
+  .article-panel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .article-panel::-webkit-scrollbar-thumb {
+    background: #d5d0ca;
+    border-radius: 3px;
+  }
+
+  .label-title {
+    font-size: 13px;
+    color: #c4bdb4;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .article-heading {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 28px;
+    color: #1a1a1a;
+    max-width: 600px;
+  }
+
+  .article-image {
+    width: 100%;
+    height: 340px;
+    background: #2a2a2a;
+    border-radius: 6px;
+    margin-bottom: 36px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+    border: 3px solid transparent;
+  }
+
+  .article-image:hover {
+    border-color: rgba(62,201,209,0.4);
+  }
+
+  .article-image.selected {
+    border-color: #3ec9d1;
+  }
+
+  .article-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%);
+  }
+
+  .btn-customize-style {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    color: #1a1a1a;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    text-decoration: none;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .btn-customize-style svg {
+    width: 15px;
+    height: 15px;
+    stroke: #1a1a1a;
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  .article-image:hover .btn-customize-style {
+    opacity: 1;
+  }
+
+  .btn-customize-style:hover {
+    background: #fff;
+  }
+
+  /* placeholder image via CSS */
+  .article-image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #2a2a2a 0%, #444 40%, #222 60%, #3a3a3a 100%);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .article-image-placeholder::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(200,200,200,0.15) 0%, rgba(200,200,200,0.02) 100%);
+    transform: skewX(-5deg);
+  }
+
+  .silhouettes {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 30px;
+    opacity: 0.3;
+  }
+
+  .silhouette {
+    width: 30px;
+    height: 50px;
+    background: #111;
+    border-radius: 15px 15px 4px 4px;
+  }
+
+  .label-toc {
+    font-size: 13px;
+    color: #c4bdb4;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .toc-list {
+    list-style: none;
+    border-left: 2px solid #e8e5e1;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .toc-list li {
+    font-size: 15px;
+    color: #1a1a1a;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  .toc-list li:hover {
+    color: #3ec9d1;
+  }
+
+  /* ── Inline Article Images (selectable) ── */
+  .article-inline-image {
+    width: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: border-color 0.2s;
+    margin: 24px 0;
+  }
+
+  .article-inline-image:hover {
+    border-color: rgba(62,201,209,0.4);
+  }
+
+  .article-inline-image.selected {
+    border-color: #3ec9d1;
+  }
+
+  .inline-image-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .infographic-svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  .article-body h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 36px 0 14px;
+    color: #1a1a1a;
+  }
+
+  .article-body p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #4a4a4a;
+    margin-bottom: 16px;
+  }
+
+  /* ── Chat Panel (Right) ── */
+  .chat-panel {
+    width: 360px;
+    min-width: 360px;
+    border-left: 1px solid #e8e5e1;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 20px;
+    border-bottom: 1px solid #e8e5e1;
+  }
+
+  .chat-logo {
+    width: 36px;
+    height: 36px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .chat-logo svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .chat-header-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .chat-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .chat-input-area {
+    padding: 16px 20px;
+    border-top: 1px solid #e8e5e1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1a1a1a;
+    background: transparent;
+  }
+
+  .chat-input::placeholder {
+    color: #b5b0a8;
+  }
+
+  .chat-send-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid #e0dcd6;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .chat-send-btn:hover {
+    border-color: #1a1a1a;
+    background: #1a1a1a;
+  }
+
+  .chat-send-btn:hover svg {
+    stroke: #fff;
+  }
+
+  .chat-send-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: #999;
+    fill: none;
+    stroke-width: 2;
+  }
+
+
+  /* ── Chat Default Message ── */
+  .chat-default {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .chat-default.hidden {
+    display: none;
+  }
+
+  .chat-default-icon {
+    width: 48px;
+    height: 48px;
+    background: #f0fbfc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-default-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: #3ec9d1;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .chat-default-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.3;
+  }
+
+  .chat-default-desc {
+    font-size: 12px;
+    color: #6b6b6b;
+    line-height: 1.6;
+  }
+
+  .chat-default-features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .chat-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f8f7f5;
+    border-radius: 8px;
+  }
+
+  .chat-feature-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .chat-feature-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .chat-feature-icon.purple { background: #7b8ff7; }
+  .chat-feature-icon.yellow { background: #f0c75e; }
+  .chat-feature-icon.green { background: #5bc9a0; }
+
+  .chat-feature-text {
+    font-size: 12px;
+    color: #4a4a4a;
+    line-height: 1.5;
+  }
+
+  .chat-feature-text strong {
+    color: #1a1a1a;
+  }
+
+  .chat-default-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #3ec9d1;
+    text-decoration: none;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .chat-default-link:hover {
+    color: #2ab0b8;
+  }
+
+  .chat-default-link svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  /* ── Chat Image Context ── */
+  .chat-image-context {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .chat-image-context.visible {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f0fbfc;
+    border: 1px solid #d0f0f2;
+    color: #1a9ea6;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  .chat-status-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: #1a9ea6;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .chat-prompt-section {
+    background: #f8f7f5;
+    border: 1px solid #e8e5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .chat-prompt-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a09a92;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .chat-prompt-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #4a4a4a;
+  }
+
+  .chat-prompt-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e8e5e1;
+  }
+
+  .chat-meta-tag {
+    font-size: 11px;
+    color: #a09a92;
+    background: #fff;
+    border: 1px solid #e8e5e1;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  .chat-feedback-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+
+  .chat-feedback-hint {
+    font-size: 12px;
+    color: #a09a92;
+    margin-bottom: 10px;
+  }
+
+  .chat-feedback-textarea {
+    width: 100%;
+    min-height: 72px;
+    padding: 10px 12px;
+    border: 1px solid #e8e5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #1a1a1a;
+    background: #fff;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .chat-feedback-textarea:focus {
+    border-color: #3ec9d1;
+  }
+
+  .chat-feedback-textarea::placeholder {
+    color: #b5b0a8;
+  }
+
+  .btn-regenerate-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+
+  .btn-regenerate-chat:hover {
+    background: #333;
+  }
+
+  .btn-regenerate-chat svg {
+    width: 15px;
+    height: 15px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .btn-regenerate-chat.spinning svg {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .btn-regenerate-chat.success {
+    background: #3ec9d1;
+  }
+
+  .chat-deselect {
+    font-size: 12px;
+    color: #a09a92;
+    text-align: center;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .chat-deselect:hover {
+    color: #1a1a1a;
+  }
+
+  .header-section {
+    background: #fff;
+    border-bottom: 1px solid #e8e5e1;
+    padding: 0 32px;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 16px;
+  }
+
+  .header-row h1 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- Left Sidebar -->
+<nav class="sidebar">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <svg viewBox="0 0 24 24" fill="none">
+      <line x1="12" y1="2" x2="12" y2="22" stroke="#3ec9d1" stroke-width="2"/>
+      <line x1="2" y1="12" x2="22" y2="12" stroke="#3ec9d1" stroke-width="2"/>
+      <circle cx="12" cy="6" r="2.5" fill="#f0c75e"/>
+      <circle cx="12" cy="18" r="2.5" fill="#5bc9a0"/>
+      <circle cx="6" cy="12" r="2.5" fill="#7b8ff7"/>
+      <circle cx="18" cy="12" r="2.5" fill="#e87b7b"/>
+    </svg>
+  </div>
+
+  <div class="nav-items">
+    <!-- Dashboard -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+      <span>Dashboard</span>
+    </a>
+
+    <!-- Publisher (active) -->
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" /><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+      <span>Publisher</span>
+    </a>
+
+    <!-- Analytics -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><rect x="4" y="14" width="4" height="6" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>
+      <span>Analytics</span>
+    </a>
+
+    <!-- Leads -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="16" cy="8" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 14c2.2 0 4 1.8 4 4v2"/></svg>
+      <span>Leads</span>
+    </a>
+
+    <!-- GEO -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 010 18M12 3a15 15 0 000 18M3 12h18"/></svg>
+      <span>GEO</span>
+    </a>
+  </div>
+
+  <div class="nav-bottom">
+    <!-- Settings -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="14" y1="5" x2="18" y2="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="18" y2="12"/><line x1="6" y1="19" x2="10" y2="19"/><line x1="14" y1="19" x2="18" y2="19"/></svg>
+      <span>Settings</span>
+    </a>
+
+    <!-- Help -->
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 10a3 3 0 115 2c0 1.5-2 2-2 2"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>
+      <span>Help</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-wrapper">
+  <!-- Top breadcrumb bar -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <a href="#">Publisher</a>
+      <span class="sep">/</span>
+      <span>4 Best Practices for Your Executive Management Team's Success</span>
+    </div>
+  </div>
+
+  <!-- Header with title and button -->
+  <div class="header-section">
+    <div class="header-row">
+      <h1>Article</h1>
+      <button class="btn-go-article">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+        Go to Article
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-layout">
+    <!-- Article -->
+    <div class="article-panel">
+      <div class="label-title">Title</div>
+      <h2 class="article-heading">4 Best Practices for Your Executive Management Team's Success</h2>
+
+      <div class="article-image">
+        <a href="settings.html" class="btn-customize-style">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Customize Style
+        </a>
+        <div class="article-image-placeholder">
+          <!-- SVG silhouettes of people at a conference table -->
+          <svg viewBox="0 0 800 340" fill="none" style="position:absolute;inset:0;width:100%;height:100%;">
+            <!-- Window frame -->
+            <rect x="200" y="0" width="400" height="300" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+            <line x1="400" y1="0" x2="400" y2="300" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+            <line x1="200" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+            <!-- Light coming through -->
+            <rect x="210" y="5" width="185" height="142" fill="rgba(255,255,255,0.04)"/>
+            <rect x="405" y="5" width="190" height="142" fill="rgba(255,255,255,0.06)"/>
+            <rect x="210" y="155" width="185" height="140" fill="rgba(255,255,255,0.03)"/>
+            <rect x="405" y="155" width="190" height="140" fill="rgba(255,255,255,0.05)"/>
+            <!-- Table -->
+            <ellipse cx="400" cy="290" rx="160" ry="20" fill="rgba(255,255,255,0.05)"/>
+            <!-- People silhouettes -->
+            <ellipse cx="320" cy="240" rx="12" ry="14" fill="rgba(0,0,0,0.7)"/>
+            <rect x="308" y="254" width="24" height="40" rx="8" fill="rgba(0,0,0,0.7)"/>
+            <ellipse cx="400" cy="250" rx="12" ry="14" fill="rgba(0,0,0,0.6)"/>
+            <rect x="388" y="264" width="24" height="36" rx="8" fill="rgba(0,0,0,0.6)"/>
+            <ellipse cx="470" cy="238" rx="12" ry="14" fill="rgba(0,0,0,0.7)"/>
+            <rect x="458" y="252" width="24" height="42" rx="8" fill="rgba(0,0,0,0.7)"/>
+            <ellipse cx="540" cy="245" rx="11" ry="13" fill="rgba(0,0,0,0.5)"/>
+            <rect x="529" y="258" width="22" height="36" rx="8" fill="rgba(0,0,0,0.5)"/>
+            <ellipse cx="260" cy="248" rx="11" ry="13" fill="rgba(0,0,0,0.5)"/>
+            <rect x="249" y="261" width="22" height="34" rx="8" fill="rgba(0,0,0,0.5)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="label-toc">Table of contents</div>
+      <ul class="toc-list">
+        <li>Define a Clear Vision and Strategic Direction</li>
+        <li>Foster Accountability and Ownership Among Team Members</li>
+        <li>Invest in Continuous Leadership Development and Training</li>
+        <li>Implement Performance Metrics and Data-Driven Decision Making</li>
+      </ul>
+
+      <div class="article-body">
+        <h2>Define a Clear Vision and Strategic Direction</h2>
+        <p>A successful executive management team begins with a clearly articulated vision that aligns every member toward common objectives. This vision serves as the north star for decision-making, resource allocation, and strategic planning across all departments.</p>
+
+        <!-- Infographic: Vision Framework -->
+        <div class="article-inline-image" data-type="infographic" data-prompt="Corporate infographic showing a strategic vision framework with a central goal node branching into 4 pillars: Mission, Values, Objectives, KPIs. Clean flat design, teal and dark gray palette, minimal icons, white background." data-model="Flux" data-size="HD">
+          <div class="inline-image-placeholder" style="background:#f4fafa;">
+            <svg class="infographic-svg" viewBox="0 0 800 320" fill="none">
+              <!-- Central node -->
+              <rect x="310" y="20" width="180" height="44" rx="22" fill="#1a1a1a"/>
+              <text x="400" y="47" text-anchor="middle" font-size="14" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Strategic Vision</text>
+              <!-- Lines down -->
+              <line x1="400" y1="64" x2="400" y2="100" stroke="#3ec9d1" stroke-width="2"/>
+              <line x1="140" y1="100" x2="660" y2="100" stroke="#3ec9d1" stroke-width="2"/>
+              <line x1="140" y1="100" x2="140" y2="130" stroke="#3ec9d1" stroke-width="2"/>
+              <line x1="313" y1="100" x2="313" y2="130" stroke="#3ec9d1" stroke-width="2"/>
+              <line x1="487" y1="100" x2="487" y2="130" stroke="#3ec9d1" stroke-width="2"/>
+              <line x1="660" y1="100" x2="660" y2="130" stroke="#3ec9d1" stroke-width="2"/>
+              <!-- Pillar boxes -->
+              <rect x="70" y="130" width="140" height="36" rx="18" fill="#e0f7fa" stroke="#3ec9d1" stroke-width="1.5"/>
+              <text x="140" y="153" text-anchor="middle" font-size="12" fill="#1a1a1a" font-weight="600" font-family="Inter,sans-serif">Mission</text>
+              <rect x="243" y="130" width="140" height="36" rx="18" fill="#e0f7fa" stroke="#3ec9d1" stroke-width="1.5"/>
+              <text x="313" y="153" text-anchor="middle" font-size="12" fill="#1a1a1a" font-weight="600" font-family="Inter,sans-serif">Values</text>
+              <rect x="417" y="130" width="140" height="36" rx="18" fill="#e0f7fa" stroke="#3ec9d1" stroke-width="1.5"/>
+              <text x="487" y="153" text-anchor="middle" font-size="12" fill="#1a1a1a" font-weight="600" font-family="Inter,sans-serif">Objectives</text>
+              <rect x="590" y="130" width="140" height="36" rx="18" fill="#e0f7fa" stroke="#3ec9d1" stroke-width="1.5"/>
+              <text x="660" y="153" text-anchor="middle" font-size="12" fill="#1a1a1a" font-weight="600" font-family="Inter,sans-serif">KPIs</text>
+              <!-- Sub-items -->
+              <line x1="140" y1="166" x2="140" y2="190" stroke="#d5d0ca" stroke-width="1"/>
+              <line x1="313" y1="166" x2="313" y2="190" stroke="#d5d0ca" stroke-width="1"/>
+              <line x1="487" y1="166" x2="487" y2="190" stroke="#d5d0ca" stroke-width="1"/>
+              <line x1="660" y1="166" x2="660" y2="190" stroke="#d5d0ca" stroke-width="1"/>
+              <rect x="80" y="190" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="140" y="206" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Core purpose</text>
+              <rect x="80" y="220" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="140" y="236" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Long-term impact</text>
+              <rect x="253" y="190" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="313" y="206" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Integrity</text>
+              <rect x="253" y="220" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="313" y="236" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Transparency</text>
+              <rect x="427" y="190" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="487" y="206" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Q1-Q4 targets</text>
+              <rect x="427" y="220" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="487" y="236" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Growth metrics</text>
+              <rect x="600" y="190" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="660" y="206" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Revenue growth</text>
+              <rect x="600" y="220" width="120" height="24" rx="6" fill="#f8f7f5" stroke="#e8e5e1" stroke-width="1"/>
+              <text x="660" y="236" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="Inter,sans-serif">Customer NPS</text>
+            </svg>
+          </div>
+        </div>
+
+        <p>When leadership teams share a unified vision, they can more effectively communicate expectations to their organizations and ensure that day-to-day operations support long-term goals. Regular strategy sessions help keep this vision current and relevant.</p>
+
+        <h2>Foster Accountability and Ownership Among Team Members</h2>
+        <p>Accountability is the cornerstone of high-performing executive teams. Each member must take ownership of their domain while contributing to collective outcomes. Establishing clear roles, responsibilities, and key performance indicators creates a framework where everyone understands their contributions.</p>
+
+        <!-- Image: Team collaboration -->
+        <div class="article-inline-image" data-type="image" data-prompt="Professional photo of diverse executive team in a modern glass boardroom, reviewing quarterly results on a large screen. Natural daylight, shallow depth of field, warm tones with teal accents. Shot from slightly above, editorial style." data-model="ReCraft" data-size="HD">
+          <div class="inline-image-placeholder" style="background: linear-gradient(135deg, #1a2a3a 0%, #2a3a4a 30%, #1a2a2a 60%, #2a3a3a 100%);">
+            <svg viewBox="0 0 800 400" fill="none" style="position:absolute;inset:0;width:100%;height:100%;">
+              <!-- Window/screen glow -->
+              <rect x="300" y="40" width="200" height="130" rx="4" fill="rgba(62,201,209,0.08)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <rect x="320" y="60" width="160" height="20" rx="3" fill="rgba(62,201,209,0.12)"/>
+              <rect x="320" y="90" width="120" height="10" rx="2" fill="rgba(255,255,255,0.05)"/>
+              <rect x="320" y="110" width="80" height="10" rx="2" fill="rgba(255,255,255,0.04)"/>
+              <rect x="320" y="130" width="140" height="10" rx="2" fill="rgba(255,255,255,0.04)"/>
+              <!-- Table surface -->
+              <ellipse cx="400" cy="340" rx="250" ry="30" fill="rgba(255,255,255,0.03)"/>
+              <!-- People -->
+              <ellipse cx="250" cy="270" rx="16" ry="18" fill="rgba(0,0,0,0.6)"/>
+              <rect x="234" y="288" width="32" height="50" rx="10" fill="rgba(0,0,0,0.6)"/>
+              <ellipse cx="350" cy="260" rx="16" ry="18" fill="rgba(0,0,0,0.5)"/>
+              <rect x="334" y="278" width="32" height="55" rx="10" fill="rgba(0,0,0,0.5)"/>
+              <ellipse cx="450" cy="265" rx="16" ry="18" fill="rgba(0,0,0,0.55)"/>
+              <rect x="434" y="283" width="32" height="52" rx="10" fill="rgba(0,0,0,0.55)"/>
+              <ellipse cx="550" cy="272" rx="15" ry="17" fill="rgba(0,0,0,0.45)"/>
+              <rect x="535" y="289" width="30" height="48" rx="10" fill="rgba(0,0,0,0.45)"/>
+            </svg>
+          </div>
+        </div>
+
+        <p>Transparent reporting mechanisms and regular check-ins ensure that commitments are met and obstacles are identified early. When executives model accountability, it cascades throughout the entire organization.</p>
+
+        <h2>Invest in Continuous Leadership Development and Training</h2>
+        <p>The business landscape evolves rapidly, and executive teams must evolve with it. Investing in leadership development programs, executive coaching, and cross-functional learning opportunities ensures that your management team stays ahead of industry trends.</p>
+
+        <!-- Infographic: Leadership Development Cycle -->
+        <div class="article-inline-image" data-type="infographic" data-prompt="Circular infographic showing a 5-step leadership development cycle: Assess, Plan, Train, Apply, Review. Each step connected by arrows forming a loop. Clean corporate design, teal accent color, icons for each step, white background." data-model="Flux" data-size="HD">
+          <div class="inline-image-placeholder" style="background:#f9f9f7;">
+            <svg class="infographic-svg" viewBox="0 0 800 360" fill="none">
+              <!-- Center label -->
+              <circle cx="400" cy="180" r="50" fill="#1a1a1a"/>
+              <text x="400" y="175" text-anchor="middle" font-size="11" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Leadership</text>
+              <text x="400" y="192" text-anchor="middle" font-size="11" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Cycle</text>
+              <!-- 5 nodes around -->
+              <!-- Assess (top) -->
+              <rect x="350" y="40" width="100" height="36" rx="18" fill="#3ec9d1"/>
+              <text x="400" y="63" text-anchor="middle" font-size="12" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Assess</text>
+              <line x1="400" y1="76" x2="400" y2="130" stroke="#d5d0ca" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Plan (top-right) -->
+              <rect x="560" y="100" width="100" height="36" rx="18" fill="#7b8ff7"/>
+              <text x="610" y="123" text-anchor="middle" font-size="12" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Plan</text>
+              <line x1="560" y1="118" x2="450" y2="165" stroke="#d5d0ca" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Train (bottom-right) -->
+              <rect x="520" y="250" width="100" height="36" rx="18" fill="#f0c75e"/>
+              <text x="570" y="273" text-anchor="middle" font-size="12" fill="#1a1a1a" font-weight="600" font-family="Inter,sans-serif">Train</text>
+              <line x1="520" y1="268" x2="440" y2="215" stroke="#d5d0ca" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Apply (bottom-left) -->
+              <rect x="180" y="250" width="100" height="36" rx="18" fill="#5bc9a0"/>
+              <text x="230" y="273" text-anchor="middle" font-size="12" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Apply</text>
+              <line x1="280" y1="268" x2="360" y2="215" stroke="#d5d0ca" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Review (top-left) -->
+              <rect x="140" y="100" width="100" height="36" rx="18" fill="#e87b7b"/>
+              <text x="190" y="123" text-anchor="middle" font-size="12" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Review</text>
+              <line x1="240" y1="118" x2="350" y2="165" stroke="#d5d0ca" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Curved arrows between nodes -->
+              <path d="M 445 55 Q 530 40 560 110" stroke="#3ec9d1" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M 650 130 Q 660 200 615 255" stroke="#7b8ff7" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M 525 280 Q 420 320 280 280" stroke="#f0c75e" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M 185 255 Q 130 200 145 140" stroke="#5bc9a0" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M 200 105 Q 270 50 350 50" stroke="#e87b7b" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+              <defs>
+                <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                  <polygon points="0 0, 8 3, 0 6" fill="#999"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <h2>Implement Performance Metrics and Data-Driven Decision Making</h2>
+        <p>Modern executive teams leverage data to inform their decisions. By establishing clear KPIs, utilizing business intelligence tools, and fostering a culture of evidence-based decision making, teams can reduce bias and improve outcomes across the organization.</p>
+      </div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-logo">
+          <svg viewBox="0 0 24 24" fill="none">
+            <line x1="12" y1="4" x2="12" y2="20" stroke="#3ec9d1" stroke-width="2"/>
+            <line x1="4" y1="12" x2="20" y2="12" stroke="#3ec9d1" stroke-width="2"/>
+            <circle cx="12" cy="7" r="2" fill="#f0c75e"/>
+            <circle cx="12" cy="17" r="2" fill="#5bc9a0"/>
+            <circle cx="7" cy="12" r="2" fill="#7b8ff7"/>
+            <circle cx="17" cy="12" r="2" fill="#e87b7b"/>
+          </svg>
+        </div>
+        <div class="chat-header-text">What do you want to improve?</div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <!-- Default message -->
+        <div class="chat-default" id="chatDefault">
+          <div class="chat-default-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <div class="chat-default-title">Agent Interface</div>
+          <div class="chat-default-desc">Guide how the agent edits content, follows rules, and applies your style preferences over time.</div>
+
+          <div class="chat-default-features">
+            <div class="chat-feature">
+              <div class="chat-feature-icon purple">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
+              <div class="chat-feature-text"><strong>Give feedback</strong> on specific sections or images. Select any element and describe what to change.</div>
+            </div>
+            <div class="chat-feature">
+              <div class="chat-feature-icon yellow">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
+              </div>
+              <div class="chat-feature-text"><strong>Create rules</strong> that the agent applies to all future content - tone, compliance, naming, formatting.</div>
+            </div>
+            <div class="chat-feature">
+              <div class="chat-feature-icon green">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </div>
+              <div class="chat-feature-text"><strong>Update style guide</strong> - adjust tone of voice, formality, and writing style across all generated content.</div>
+            </div>
+          </div>
+
+          <a href="https://tely.crisp.help/en/article/how-to-use-agent-interface-1hoccwv/" target="_blank" class="chat-default-link">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Learn more in Help Desk
+          </a>
+        </div>
+
+        <!-- Image context (shown when image selected) -->
+        <div class="chat-image-context" id="chatImageContext">
+          <div class="chat-status-badge">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Cover image selected
+          </div>
+
+          <div class="chat-prompt-section">
+            <div class="chat-prompt-label">Used Prompt</div>
+            <div class="chat-prompt-text">Professional corporate photography, modern office environment, natural lighting, high contrast black and white, cinematic composition with silhouettes of business professionals in a meeting room</div>
+            <div class="chat-prompt-meta">
+              <span class="chat-meta-tag">Flux</span>
+              <span class="chat-meta-tag">HD</span>
+              <span class="chat-meta-tag">stl_a7b3f9e2c1d4</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="chat-feedback-label">Regenerate with feedback</div>
+            <div class="chat-feedback-hint">Describe what to change and the image will be regenerated</div>
+            <textarea class="chat-feedback-textarea" id="feedbackTextarea" placeholder="e.g., Make the image brighter, add more people, use color instead of B&W..."></textarea>
+            <button class="btn-regenerate-chat" id="btnRegenerateChat" onclick="regenerateWithFeedback()">
+              <svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              Regenerate Image
+            </button>
+            <div class="chat-deselect" onclick="deselectImage()">Deselect image</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" placeholder="Give a feedback">
+        <button class="chat-send-btn">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+const chatContext = document.getElementById('chatImageContext');
+const chatDefault = document.getElementById('chatDefault');
+const chatBadge = document.querySelector('.chat-status-badge');
+const chatPromptText = document.querySelector('.chat-prompt-text');
+const chatMetaTags = document.querySelector('.chat-prompt-meta');
+
+// All selectable images (cover + inline)
+const coverImage = document.querySelector('.article-image');
+const inlineImages = document.querySelectorAll('.article-inline-image');
+const allSelectables = [coverImage, ...inlineImages];
+
+function deselectAll() {
+  allSelectables.forEach(el => el.classList.remove('selected'));
+  chatContext.classList.remove('visible');
+  chatDefault.classList.remove('hidden');
+}
+
+function selectImage(el, type, prompt, model, size) {
+  deselectAll();
+  el.classList.add('selected');
+  chatDefault.classList.add('hidden');
+  chatContext.classList.add('visible');
+
+  // Update badge
+  const labels = { 'cover': 'Cover image selected', 'image': 'Article image selected', 'infographic': 'Infographic selected' };
+  const icons = {
+    'cover': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+    'image': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+    'infographic': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>'
+  };
+  chatBadge.innerHTML = (icons[type] || icons['image']) + ' ' + (labels[type] || 'Image selected');
+  chatPromptText.textContent = prompt;
+  chatMetaTags.innerHTML = '<span class="chat-meta-tag">' + model + '</span><span class="chat-meta-tag">' + size + '</span>';
+
+  // Scroll chat into view
+  chatContext.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Cover image click
+coverImage.addEventListener('click', function(e) {
+  if (e.target.closest('.btn-customize-style')) return;
+  if (this.classList.contains('selected')) {
+    deselectAll();
+  } else {
+    selectImage(this, 'cover',
+      'Professional corporate photography, modern office environment, natural lighting, high contrast black and white, cinematic composition with silhouettes of business professionals in a meeting room',
+      'Flux', 'HD');
+  }
+});
+
+// Inline images click
+inlineImages.forEach(img => {
+  img.addEventListener('click', function() {
+    if (this.classList.contains('selected')) {
+      deselectAll();
+    } else {
+      selectImage(this,
+        this.dataset.type || 'image',
+        this.dataset.prompt || '',
+        this.dataset.model || 'Flux',
+        this.dataset.size || 'HD');
+    }
+  });
+});
+
+function deselectImage() {
+  deselectAll();
+}
+
+function regenerateWithFeedback() {
+  const btn = document.getElementById('btnRegenerateChat');
+  const feedback = document.getElementById('feedbackTextarea').value;
+  btn.classList.add('spinning');
+  btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> Generating...';
+  setTimeout(() => {
+    const placeholder = articleImage.querySelector('.article-image-placeholder');
+    const hue = Math.floor(Math.random() * 360);
+    placeholder.style.background = 'linear-gradient(' + (135 + Math.random()*60) + 'deg, hsl(' + hue + ',10%,15%) 0%, hsl(' + (hue+30) + ',15%,25%) 40%, hsl(' + (hue+10) + ',10%,12%) 60%, hsl(' + (hue+50) + ',12%,20%) 100%)';
+    btn.classList.remove('spinning');
+    btn.classList.add('success');
+    btn.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Image Updated!';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> Regenerate Image';
+    }, 2000);
+  }, 1500);
+}
+</script>
+</body>
+</html>
